@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwiftChat — Real-time Rooms</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+    <div id="app" class="app-container">
+        
+        <!-- AUTH SECTION -->
+        <section id="auth-section" class="auth-section">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="logo">⚡ SwiftChat</div>
+                    <p class="subtitle">Join real-time chat rooms instantly</p>
+                </div>
+                
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form">
+                    <h2>Welcome Back</h2>
+                    <div class="form-group">
+                        <label for="login-username">Username</label>
+                        <input type="text" id="login-username" name="username" required autocomplete="username" placeholder="Enter your username">
+                    </div>
+                    <div class="form-group password-group">
+                        <label for="login-password">Password</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="login-password" name="password" required autocomplete="current-password" placeholder="Min. 6 characters">
+                            <button type="button" class="toggle-password" aria-label="Toggle password visibility">👁️</button>
+                        </div>
+                    </div>
+                    <div class="form-error" id="login-error"></div>
+                    <button type="submit" class="btn btn-primary">Login</button>
+                    <p class="toggle-text">Don't have an account? <a href="#" id="to-register">Register</a></p>
+                </form>
+
+                <!-- Register Form -->
+                <form id="register-form" class="auth-form hidden">
+                    <h2>Create Account</h2>
+                    <div class="form-group">
+                        <label for="register-username">Username</label>
+                        <input type="text" id="register-username" name="username" required autocomplete="username" placeholder="Choose a username">
+                    </div>
+                    <div class="form-group password-group">
+                        <label for="register-password">Password</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="register-password" name="password" required autocomplete="new-password" placeholder="Min. 6 characters">
+                            <button type="button" class="toggle-password" aria-label="Toggle password visibility">👁️</button>
+                        </div>
+                    </div>
+                    <div class="form-error" id="register-error"></div>
+                    <button type="submit" class="btn btn-primary">Register</button>
+                    <p class="toggle-text">Already have an account? <a href="#" id="to-login">Login</a></p>
+                </form>
+            </div>
+        </section>
+
+        <!-- CHAT SECTION -->
+        <section id="chat-section" class="chat-section hidden">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-logo">⚡ SwiftChat</div>
+                    <div class="user-profile">
+                        <span id="current-user-display" class="username">username</span>
+                        <button id="logout-btn" class="btn btn-icon" title="Logout">
+                            <svg class="logout-icon" viewBox="0 0 24 24" width="18" height="18">
+                                <path fill="currentColor" d="M16 17v-3H9v-4h7V7l5 5-5 5M14 2a2 2 0 0 1 2 2v2h-2V4H5v16h9v-2h2v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9Z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="rooms-header">
+                    <h3>Channels</h3>
+                    <button id="open-create-room-btn" class="btn btn-secondary btn-sm">+ Create</button>
+                </div>
+                
+                <div class="rooms-list" id="rooms-list-container">
+                    <!-- Dynamic room items -->
+                </div>
+            </aside>
+
+            <!-- Main Chat Area -->
+            <main class="chat-area">
+                <!-- No Room Selected State -->
+                <div id="no-room-state" class="chat-state-placeholder">
+                    <div class="placeholder-icon">💬</div>
+                    <h3>Welcome to SwiftChat</h3>
+                    <p>Select a room from the sidebar or create a new one to start messaging in real-time.</p>
+                </div>
+
+                <!-- Chat Active State -->
+                <div id="chat-active-state" class="chat-active-container hidden">
+                    <header class="chat-header">
+                        <div class="room-info">
+                            <h2 id="active-room-name"># general</h2>
+                            <p id="active-room-desc">General discussion channel</p>
+                        </div>
+                        <div class="room-status" id="ws-status">
+                            <span class="status-indicator"></span>
+                            <span class="status-text">Disconnected</span>
+                        </div>
+                    </header>
+                    
+                    <div class="messages-container" id="messages-log">
+                        <!-- Message items go here -->
+                    </div>
+                    
+                    <form id="message-form" class="message-input-form">
+                        <input type="text" id="message-input" autocomplete="off" placeholder="Type a message..." required>
+                        <button type="submit" class="btn btn-send" id="send-msg-btn">
+                            <svg viewBox="0 0 24 24" width="20" height="20">
+                                <path fill="currentColor" d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </main>
+        </section>
+
+        <!-- CREATE ROOM DIALOG -->
+        <dialog id="create-room-dialog" class="glass-dialog">
+            <form id="create-room-form" method="dialog">
+                <header class="dialog-header">
+                    <h3>Create New Channel</h3>
+                    <button type="button" id="close-dialog-btn" class="btn-close">×</button>
+                </header>
+                <div class="dialog-body">
+                    <div class="form-group">
+                        <label for="room-name-input">Channel Name</label>
+                        <input type="text" id="room-name-input" name="name" required placeholder="e.g., General Chat" maxlength="30">
+                    </div>
+                    <div class="form-group">
+                        <label for="room-desc-input">Description</label>
+                        <textarea id="room-desc-input" name="description" placeholder="What is this channel about?" rows="3" maxlength="100"></textarea>
+                    </div>
+                    <div class="form-error" id="create-room-error"></div>
+                </div>
+                <footer class="dialog-footer">
+                    <button type="button" id="cancel-room-btn" class="btn btn-tertiary">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="confirm-room-btn">Create Channel</button>
+                </footer>
+            </form>
+        </dialog>
+        
+    </div>
+    
+    <script src="/app.js"></script>
+</body>
+</html>
